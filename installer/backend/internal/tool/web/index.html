@@ -186,8 +186,8 @@ document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => showOS(b.
 
 function baseText(b) {
   return b && b.present
-    ? `Installer base ${esc(b.version || '')} is ready (${b.size_mb} MB).`
-    : 'The installer base image (about 150 MB, open source) will be downloaded from GitHub on the first build.';
+    ? `Downloaded: installer base ${esc(b.version || '')} (${b.size_mb} MB). Building checks GitHub for a newer one first.`
+    : 'The installer base image (about 300 MB, open source) will be downloaded from GitHub on the first build.';
 }
 
 async function init() {
