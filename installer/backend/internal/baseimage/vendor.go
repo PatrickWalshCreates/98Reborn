@@ -17,9 +17,9 @@ type vendorFile struct {
 }
 
 var vendorFiles = []vendorFile{
-	// ReBIOS v0.12.0 (GPL-2.0): SeaBIOS under a minimal hypervisor.
-	{"rebios.efi", "https://github.com/ReBIOS-Project/ReBIOS/releases/download/v0.12.0/rebios.efi",
-		"85171815137fb5d78ef3b9dfe4da4f0ab68fc2fdebd75fbe1e9cb0409c5a4e3b"},
+	// ReBIOS v0.14.0 (GPL-2.0): SeaBIOS under a minimal hypervisor.
+	{"rebios.efi", "https://github.com/ReBIOS-Project/ReBIOS/releases/download/v0.14.0/rebios.efi",
+		"7bed712fe45b665e3362b0b52443577298797c4e76e2657c56b5fce2fe92b2fe"},
 	// CSMWrap 3.1.2 (LGPL-2.1): SeaBIOS as a CSM, for PCs without VT-x/IOMMU.
 	{"csmwrapx64.efi", "https://github.com/CSMWrap/CSMWrap/releases/download/3.1.2/csmwrapx64.efi",
 		"96fdb387e177c6340287b7e07713dc09bf1f965dd404311eafd9c6eb99a02745"},
@@ -34,8 +34,8 @@ font by Dimitar Toshkov Zhekov, under the SIL Open Font License 1.1.
 
 To give Windows 98 a legacy BIOS on UEFI-only PCs it starts one of:
 
-- ReBIOS v0.12.0, GPL-2.0. Source: https://github.com/ReBIOS-Project/ReBIOS
-  (release tarball rebios-0.12.0.tar.xz carries every dependency).
+- ReBIOS v0.14.0, GPL-2.0. Source: https://github.com/ReBIOS-Project/ReBIOS
+  (release tarball rebios-0.14.0.tar.xz carries every dependency).
 - CSMWrap 3.1.2, LGPL-2.1. Source: https://github.com/CSMWrap/CSMWrap
   (tag 3.1.2).
 

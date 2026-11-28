@@ -1,8 +1,8 @@
 {
   "id": "boot-logs",
   "name": "Log the first starts",
-  "version": "1.1.3",
-  "description": "For Windows 98's first five starts the startup menu shows for 3 seconds with 'Logged (\\BOOTLOG.TXT)' as its default (Safe mode is a keypress away), and each start's log is kept in \\98REBORN\\LOGS as BOOT1.TXT to BOOT5.TXT, beside Setup's SETUPLOG.TXT and DETLOG.TXT and the installer's INSTALL.TXT. A start that froze is kept too: its log is saved on the next start. Then the normal startup settings come back. Applied automatically by the installer.",
+  "version": "1.2.0",
+  "description": "For Windows 98's first five starts the startup menu shows for 3 seconds with 'Logged (\\BOOTLOG.TXT)' as its default (Safe mode is a keypress away), and each start's log is kept in \\98REBORN\\LOGS as BOOT1.TXT to BOOT5.TXT, beside Setup's SETUPLOG.TXT and DETLOG.TXT and the installer's INSTALL.TXT. A start that froze is kept too: its log is saved on the next start. Then the normal startup settings come back, and on UEFI PCs ReBIOS keeps its own log in memory only, where for those starts it went to EFI variables too (they survive the power-off a frozen PC needs). Applied automatically by the installer.",
   "category": "system",
   "license": "MIT",
   "ops": [
@@ -54,6 +54,8 @@
         "IF EXIST C:\\98REBORN\\LOGS\\BOOT5.TXT IF EXIST C:\\98REBORN\\MSDOS.NRM COPY C:\\98REBORN\\MSDOS.NRM C:\\MSDOS.SYS >NUL",
         "IF EXIST C:\\98REBORN\\LOGS\\BOOT5.TXT IF EXIST C:\\98REBORN\\MSDOS.NRM C:\\{{windir}}\\COMMAND\\ATTRIB.EXE +R +S +H C:\\MSDOS.SYS",
         "IF EXIST C:\\98REBORN\\LOGS\\BOOT5.TXT IF EXIST C:\\98REBORN\\MSDOS.NRM DEL C:\\98REBORN\\MSDOS.NRM",
+        "IF EXIST C:\\98REBORN\\LOGS\\BOOT5.TXT IF EXIST C:\\EFI\\98REBORN\\REBIOS.NRM COPY C:\\EFI\\98REBORN\\REBIOS.NRM C:\\EFI\\98REBORN\\REBIOS.INI >NUL",
+        "IF EXIST C:\\98REBORN\\LOGS\\BOOT5.TXT IF EXIST C:\\EFI\\98REBORN\\REBIOS.NRM DEL C:\\EFI\\98REBORN\\REBIOS.NRM",
         "IF EXIST C:\\98REBORN\\MSDOS.NRM COPY C:\\98REBORN\\MSDOS.NRM C:\\98REBORN\\LOGS\\LOGGED.FLG >NUL"
       ],
       "comment": "Windows marks its logs hidden and system, which COPY skips, so they're unhidden first. A logged start renames the last start's BOOTLOG.TXT to BOOTLOG.PRV before this runs, so that's the one kept. The flag is made with COPY: DOS opens an IF line's redirection even when the IF is false."

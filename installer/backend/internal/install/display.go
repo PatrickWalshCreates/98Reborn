@@ -16,11 +16,26 @@ import (
 // the Add New Hardware wizard instead. Devices that one of Windows' own INFs
 // already names keep that driver.
 var exactIDs = []struct {
-	inf, marker, class, line string // line: format with the "VEN_xxxx&DEV_xxxx" ID
+	inf, marker, class, line string               // line: format with the "VEN_xxxx&DEV_xxxx" ID
+	match                    func(id string) bool // optional: which "vvvv:dddd" of the class
 }{
-	{"WINDOWS/INF/98RVESA.INF", `=VESA, PCI\CC_0300`, "0300", `%%VESAPCI.DeviceDesc%%=VESA, PCI\%s`}, // display-vesa
-	{"WINDOWS/INF/XHCI98.INF", `=Xhci.Dev,PCI\CC_0C0330`, "0c0330", `%%XhciDesc%%=Xhci.Dev,PCI\%s`},  // usb3-xhci98
-	{"WINDOWS/INF/WDMHDA.INF", `, PCI\CC_0403`, "0403", `%%*WDM_HDA.DeviceDesc%%=WDM_HDA, PCI\%s`},   // audio-hda
+	{"WINDOWS/INF/98RVESA.INF", `=VESA, PCI\CC_0300`, "0300", `%%VESAPCI.DeviceDesc%%=VESA, PCI\%s`, nil}, // display-vesa
+	{"WINDOWS/INF/XHCI98.INF", `=Xhci.Dev,PCI\CC_0C0330`, "0c0330", `%%XhciDesc%%=Xhci.Dev,PCI\%s`, nil},  // usb3-xhci98
+	{"WINDOWS/INF/WDMHDA.INF", `, PCI\CC_0403`, "0403", `%%*WDM_HDA.DeviceDesc%%=WDM_HDA, PCI\%s`, nil},   // audio-hda
+	// Intel's Smart Sound (DSP) audio, from Skylake on, calls itself a
+	// multimedia audio device (0401), but is an HD Audio controller
+	// underneath, which Linux's snd-hda-intel drives as one too.
+	{"WINDOWS/INF/WDMHDA.INF", `, PCI\CC_0403`, "0401", `%%*WDM_HDA.DeviceDesc%%=WDM_HDA, PCI\%s`, intelSmartSound},
+}
+
+// intelAC97 are Intel's AC'97 controllers, also class 0401, which WDMHDA
+// must leave alone.
+var intelAC97 = map[string]bool{"2415": true, "2425": true, "2445": true, "2485": true, "24c5": true,
+	"24d5": true, "25a6": true, "266e": true, "27de": true, "7195": true}
+
+func intelSmartSound(id string) bool {
+	v, d, _ := strings.Cut(strings.ToLower(id), ":")
+	return v == "8086" && !intelAC97[d]
 }
 
 // AddExactIDs names this PC's devices in the class-wide driver INFs the
@@ -48,7 +63,7 @@ func AddExactIDs(tgt engine.Target, f *module.Facts) error {
 		}
 		var add []string
 		for _, d := range f.PCI {
-			if !strings.HasPrefix(strings.ToLower(d.Class), e.class) {
+			if !strings.HasPrefix(strings.ToLower(d.Class), e.class) || (e.match != nil && !e.match(d.ID)) {
 				continue
 			}
 			v, dev, ok := strings.Cut(strings.ToUpper(d.ID), ":")

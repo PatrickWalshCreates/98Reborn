@@ -202,6 +202,13 @@ func Evaluate(s *Scan) *Report {
 		case strings.HasPrefix(c, "0108"):
 			hasNVMeCtl = true
 		}
+		// Intel's Smart Sound audio (Skylake on) calls itself class 0401
+		// like AC'97, but is HD Audio underneath (WDMHDA takes it).
+		if v, dev, _ := strings.Cut(strings.ToLower(d.ID), ":"); strings.HasPrefix(c, "0401") && v == "8086" && dev >= "2800" && dev != "7195" {
+			add(Finding{Area: "Audio", Level: "warn", Cap: Silver, Device: d.label(),
+				Reason: "Intel Smart Sound audio: 98Reborn installs WDMHDA, which drives it as plain HD Audio (playback). Some laptops wire their speakers through newer links it can't drive, and stay silent. It's young: report what you hear."})
+			continue
+		}
 		for _, r := range rules {
 			if r.matches(d) {
 				if r.Area == "Graphics" && strings.HasPrefix(c, "03") && !strings.HasPrefix(c, "0380") {

@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -28,7 +29,9 @@ var win98Logs = []string{
 	"WINDOWS/SYSTEM.INI", "WINDOWS/WIN.INI", "WINDOWS/IOS.LOG", "WINDOWS/TTYLOG.TXT",
 	"WINDOWS/SYSTEM.DAT", "WINDOWS/USER.DAT",
 	"WINDOWS/INF/98RVESA.INF", "WINDOWS/INF/XHCI98.INF",
-	"EFI/98REBORN/REBIOS.INI",
+	"EFI/98REBORN/REBIOS.INI", "EFI/98REBORN/BOOT.CFG",
+	// ReBIOS's own log of the last start, written at the next one.
+	"EFI/98REBORN/REBIOS-LAST.LOG", "EFI/BOOT/REBIOS-LAST.LOG",
 }
 
 // collectLogs saves Windows 98's logs and this PC's hardware details to a
@@ -243,6 +246,18 @@ func writePCInfo(out string, med *medium, rep *compat.Report) {
 	}
 	if o, err := run(10*time.Second, "dmesg"); err == nil {
 		os.WriteFile(filepath.Join(out, "dmesg.txt"), []byte(crlfText(string(o))), 0o644)
+	}
+	// ReBIOS's log, where save_log = efi kept it in EFI variables (it moves
+	// them to rebios-last.log at its next start; until then they're here).
+	if vars, _ := filepath.Glob("/sys/firmware/efi/efivars/ReBIOSLog*"); len(vars) > 0 {
+		sort.Strings(vars)
+		var log []byte
+		for _, v := range vars {
+			if b, err := os.ReadFile(v); err == nil && len(b) > 4 {
+				log = append(log, b[4:]...) // the first 4 bytes are the variable's attributes
+			}
+		}
+		os.WriteFile(filepath.Join(out, "rebios-efivars.log"), log, 0o644)
 	}
 }
 
