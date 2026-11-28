@@ -5,6 +5,7 @@
 package installui
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"regexp"
@@ -1023,6 +1024,16 @@ func (a *App) installing(u *gui.UI, r, btn gui.Rect) {
 	el := time.Since(a.started).Round(time.Second)
 	c.Text(t.Small, r.X, y+4, fmt.Sprintf("%d:%02d elapsed", int(el.Minutes()), int(el.Seconds())%60), t.Muted)
 	y += t.Small.H + 14
+	if a.installErr != nil && errors.Is(a.installErr, lab.ErrKeyRejected) {
+		// The disk wasn't touched: fix the key and run the install again.
+		y += a.note(c, gui.R(r.X, y, r.W, 0), "Windows Setup didn't accept the product key, so the install stopped before anything was written to your disk. Check the key on your Windows 98 SE certificate or CD sleeve (it's 25 letters and digits), then try again.", t.Bad, t.BadSoft) + 14
+		if _, next := a.nav(u, btn, false, "< Back to your details", true); next {
+			a.installErr, a.stage, a.stages = nil, "", nil
+			a.step = stDetails
+			u.Focus(6) // the product key field
+		}
+		return
+	}
 	if a.installErr != nil {
 		a.note(c, gui.R(r.X, y, r.W, 0), "The install stopped: "+a.installErr.Error(), t.Bad, t.BadSoft)
 		bw := t.Bold.Width("Open a shell") + 48

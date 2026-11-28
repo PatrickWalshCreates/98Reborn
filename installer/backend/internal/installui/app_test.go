@@ -1,6 +1,8 @@
 package installui
 
 import (
+	"fmt"
+	"github.com/win9x-modern/w9xm/internal/lab"
 	"testing"
 	"time"
 
@@ -49,5 +51,26 @@ func TestKeyboardWalk(t *testing.T) {
 		if a.step != want {
 			t.Fatalf("after Enter: step %d, want %d (medium %v, err %v)", a.step, want, a.medium, a.prepErr)
 		}
+	}
+}
+
+// A rejected product key offers a way back to the details step.
+func TestRejectedKeyGoesBack(t *testing.T) {
+	c := gui.NewCanvas(1280, 800)
+	th := Theme(1280, 800)
+	u := gui.NewUI(c, th)
+	a := New(fake{}, th)
+	a.step, a.stage = stInstall, "setup"
+	a.installErr = fmt.Errorf("install: %w", lab.ErrKeyRejected)
+	a.Frame(u, nil)
+	a.Frame(u, []gui.Event{{Key: gui.KeyEnter}})
+	if a.step != stDetails || a.installErr != nil || a.stage != "" {
+		t.Fatalf("after Enter: step %d, err %v, stage %q; want the details step, cleared", a.step, a.installErr, a.stage)
+	}
+	// Other failures keep Restart, not Back.
+	a.step, a.installErr = stInstall, fmt.Errorf("disk full")
+	a.Frame(u, nil)
+	if a.step != stInstall {
+		t.Fatalf("a generic failure left the install screen")
 	}
 }

@@ -237,6 +237,10 @@ type InstallOptions struct {
 // even with MSBATCH.INF's Display=0 / ShowEula=0. Pages are recognized by
 // their heading (see headingPrint); when one of them sits idle, its keys are
 // sent. Unrecognized screens are left alone.
+// ErrKeyRejected: Windows Setup stayed on its Product Key page, so the key
+// isn't valid for this CD. Setup ran on a scratch image: no disk was written.
+var ErrKeyRejected = errors.New("Windows Setup didn't accept the product key. Check the key on your Windows 98 SE certificate and try again")
+
 type wizardPage struct {
 	name   string
 	chords [][]string
@@ -277,7 +281,7 @@ func (w *wizard) act(vm *VM, img image.Image) string {
 	}
 	if w.tries[fp] >= 3 {
 		if pg.key && w.err == nil {
-			w.err = errors.New("Windows Setup didn't accept the product key. Check the key on your Windows 98 SE certificate and try again")
+			w.err = ErrKeyRejected
 		}
 		return ""
 	}
