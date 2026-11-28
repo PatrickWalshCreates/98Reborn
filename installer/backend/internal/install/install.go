@@ -232,16 +232,20 @@ func addBoot(v *fat.FS, dir string) error {
 	if err := v.WriteFile("EFI/98REBORN/BOOT.CFG", []byte(cfg), time.Now()); err != nil {
 		return err
 	}
-	// ReBIOS keeps its log for bug reports. For the first starts (the
-	// boot-logs module counts them) it goes to EFI variables, which survive
-	// the power-off a frozen laptop needs; after that only to memory, which
-	// a restart keeps, sparing the firmware's flash. "Save Windows 98 logs"
-	// on the installer collects both.
-	for name, mode := range map[string]string{"EFI/98REBORN/REBIOS.INI": "efi", "EFI/98REBORN/REBIOS.NRM": "ram"} {
-		ini := "; ReBIOS settings (98Reborn)\r\n; save_log: ReBIOS's log, written to rebios-last.log here at the next start.\r\nsave_log = " + mode + "\r\n"
-		if err := v.WriteFile(name, []byte(ini), time.Now()); err != nil {
-			return err
-		}
+	// ReBIOS keeps its log for bug reports, in EFI variables, which survive
+	// the power-off a frozen laptop needs, and logs every 10 seconds what the
+	// OS asked of it (profile), so a freeze shows in the log. For the alpha
+	// test builds, until the freezes on new laptops are solved: each save is
+	// a write of the firmware's flash (at most 360 a start), and profiling
+	// costs a little speed. "Save Windows 98 logs" on the installer collects it.
+	ini := "; ReBIOS settings (98Reborn alpha: logging on for bug reports)\r\n" +
+		"; save_log: ReBIOS's log, written to rebios-last.log here at the next start.\r\n" +
+		"; efi keeps it through a power-off; ram only through a restart.\r\n" +
+		"save_log = efi\r\n" +
+		"; profile: every 10 seconds, what Windows asked ReBIOS to do.\r\n" +
+		"profile = true\r\n"
+	if err := v.WriteFile("EFI/98REBORN/REBIOS.INI", []byte(ini), time.Now()); err != nil {
+		return err
 	}
 	return nil
 }

@@ -53,9 +53,11 @@ On GPT disks shared with Windows 11 or Linux, see the multi-boot section in TOOL
   virtualization, so it's the fallback for PCs without VT-x or an IOMMU.
 - **Installation:** both are shipped unmodified, pinned by SHA-256 (`internal/baseimage/vendor.go`),
   with a NOTICE of their licenses and sources. The installer puts them in `\EFI\98REBORN` on the
-  Windows 98 partition, with a `REBIOS.INI` that keeps ReBIOS's log (`save_log`): in EFI variables for
-  the first five starts, which survive the power-off a frozen laptop needs, then in memory only.
-  "Save Windows 98 logs" collects it. ReBIOS returns to the menu when the PC can't run it, and the menu then tries
+  Windows 98 partition, with a `REBIOS.INI` that keeps ReBIOS's log for bug reports: `save_log = efi`
+  (EFI variables, which survive the power-off a frozen laptop needs) and `profile = true` (every 10
+  seconds, what the OS asked of ReBIOS). "Save Windows 98 logs" collects it. **Alpha builds only**: each
+  save writes the firmware's flash (at most 360 a start), so this goes back to `save_log = ram` once the
+  freezes on new laptops are understood. ReBIOS returns to the menu when the PC can't run it, and the menu then tries
   CSMWrap.
 - **NVMe:** the NVMe INT 13h work in [NVME.md](NVME.md) lands in SeaBIOS, which both layers run.
 

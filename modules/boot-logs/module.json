@@ -2,7 +2,7 @@
   "id": "boot-logs",
   "name": "Log the first starts",
   "version": "1.2.0",
-  "description": "For Windows 98's first five starts the startup menu shows for 3 seconds with 'Logged (\\BOOTLOG.TXT)' as its default (Safe mode is a keypress away), and each start's log is kept in \\98REBORN\\LOGS as BOOT1.TXT to BOOT5.TXT, beside Setup's SETUPLOG.TXT and DETLOG.TXT and the installer's INSTALL.TXT. A start that froze is kept too: its log is saved on the next start. Then the normal startup settings come back, and on UEFI PCs ReBIOS keeps its own log in memory only, where for those starts it went to EFI variables too (they survive the power-off a frozen PC needs). Applied automatically by the installer.",
+  "description": "For Windows 98's first five starts the startup menu shows for 3 seconds with 'Logged (\\BOOTLOG.TXT)' as its default (Safe mode is a keypress away), and each start's log is kept in \\98REBORN\\LOGS as BOOT1.TXT to BOOT5.TXT, beside Setup's SETUPLOG.TXT and DETLOG.TXT and the installer's INSTALL.TXT. A start that froze is kept too: its log is saved on the next start. Then the normal startup settings come back. (If an install leaves C:\\EFI\\98REBORN\\REBIOS.NRM, it replaces REBIOS.INI then: the alpha builds leave none, keeping ReBIOS's log on.) Applied automatically by the installer.",
   "category": "system",
   "license": "MIT",
   "ops": [
